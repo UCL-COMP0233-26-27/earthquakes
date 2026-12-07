@@ -4,6 +4,8 @@
 # This is external library that you may need to install first.
 import requests
 
+import json 
+
 
 def get_data():
     # With requests, we can ask the web service for the data.
@@ -11,7 +13,7 @@ def get_data():
     response = requests.get(
         "http://earthquake.usgs.gov/fdsnws/event/1/query.geojson",
         params={
-            'starttime': "2000-01-01",
+            'starttime': "1918-10-11",
             "maxlatitude": "58.723",
             "minlatitude": "50.008",
             "maxlongitude": "1.67",
@@ -27,35 +29,72 @@ def get_data():
     # To understand the structure of this text, you may want to save it
     # to a file and open it in VS Code or a browser.
     # See the README file for more information.
-    ...
+    data = json.loads(text)
+    return data 
 
     # We need to interpret the text to get values that we can work with.
     # What format is the text in? How can we load the values?
-    return ...
+    
 
 def count_earthquakes(data):
     """Get the total number of earthquakes in the response."""
-    return ...
+    return len(data["features"])
+
 
 
 def get_magnitude(earthquake):
     """Retrive the magnitude of an earthquake item."""
-    return ...
+    return earthquake["properties"]["mag"]
 
 
 def get_location(earthquake):
     """Retrieve the latitude and longitude of an earthquake item."""
     # There are three coordinates, but we don't care about the third (altitude)
-    return ...
+    coordinates = earthquake["geometry"]["coordinates"]
+    longitude = coordinates[0]
+    latitude = coordinates[1]
+
+    return latitude, longitude
 
 
 def get_maximum(data):
     """Get the magnitude and location of the strongest earthquake in the data."""
-    ...
+    strongest = max(data["features"], key=get_magnitude)
+
+    magnitude = get_magnitude(strongest)
+    location = get_location(strongest)
+
+    return magnitude, location
 
 
 # With all the above functions defined, we can now call them and get the result
 data = get_data()
+print("\n--- DATA EXPLORATION ---")
+
+# 1. What are the broad sections?
+print("Sections:", data.keys())
+
+# 2. What information does the metadata contain?
+print("Metadata:", data["metadata"])
+
+# 3. How many earthquake entries are there?
+print("Number of entries:", len(data["features"]))
+
+# 4. Examine one earthquake
+earthquake = data["features"][0]
+
+# 5. Examine its location, magnitude and time
+print("Place:", earthquake["properties"]["place"])
+print("Magnitude:", earthquake["properties"]["mag"])
+print("Time:", earthquake["properties"]["time"])
+print("Coordinates:", earthquake["geometry"]["coordinates"])
+print("Sections:", data.keys())
+
+print("Metadata:", data["metadata"])
+
+print("Number of earthquakes:", len(data["features"]))
+
+print("First earthquake:", data["features"][0])
 print(f"Loaded {count_earthquakes(data)}")
 max_magnitude, max_location = get_maximum(data)
 print(f"The strongest earthquake was at {max_location} with magnitude {max_magnitude}")
